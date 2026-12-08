@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>四路脉冲时间对照台</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <strong>四路脉冲时间对照台</strong>
+  <span class="channels">
+    <label><input type="checkbox" class="ch-toggle" data-ch="0" checked> 1路</label>
+    <label><input type="checkbox" class="ch-toggle" data-ch="1" checked> 2路</label>
+    <label><input type="checkbox" class="ch-toggle" data-ch="2" checked> 3路</label>
+    <label><input type="checkbox" class="ch-toggle" data-ch="3" checked> 4路</label>
+  </span>
+  <label><input type="checkbox" id="overlay" checked> 叠放四路</label>
+  <label><input type="checkbox" id="show-pauses" checked> 停顿包</label>
+  <span id="stats" class="stats"></span>
+</header>
+<main>
+  <div id="overview-wrap">
+    <canvas id="overview"></canvas>
+  </div>
+  <div id="detail-wrap">
+    <canvas id="detail"></canvas>
+  </div>
+  <div id="readout">
+    <div class="hint">在上方视图点击共同敲板标记，读取各路原始时标（ns / s）。下方为放大波形，用于分辨相邻两次真敲。</div>
+    <table id="readout-table">
+      <thead><tr><th>物理敲板</th><th>通道</th><th>原始采样序号</th><th>原始时标</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
