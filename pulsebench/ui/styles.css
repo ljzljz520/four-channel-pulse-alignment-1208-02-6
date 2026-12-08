@@ -39,3 +39,59 @@ th, td {
 th { background: #1a232d; }
 td:first-child, th:first-child, td:nth-child(2), th:nth-child(2) { text-align: left; }
 tr.group-head td { background: #1e2a38; color: #88c0d0; }
+#camera {
+  margin-top: 14px;
+  border: 1px solid #2a3440;
+  border-radius: 4px;
+  background: #12181f;
+  padding: 10px;
+}
+.camera-form {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.camera-form input, .camera-form select {
+  background: #161d24;
+  border: 1px solid #2a3440;
+  color: #d8dee9;
+  border-radius: 3px;
+  padding: 3px 6px;
+  font-family: inherit;
+  width: 110px;
+}
+#cam-owner { width: 130px; }
+.camera-form button {
+  background: #2b4a63;
+  border: 1px solid #88c0d0;
+  color: #eceff4;
+  border-radius: 3px;
+  padding: 4px 14px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.camera-form button:hover { background: #355a78; }
+.cam-status { color: #a3be8c; font-size: 12px; }
+.camera-body { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+.camera-list-wrap { flex: 1 1 520px; }
+#camera-table { font-size: 12px; }
+#camera-table button {
+  background: #1e2a38;
+  border: 1px solid #3b4754;
+  color: #88c0d0;
+  border-radius: 3px;
+  padding: 2px 8px;
+  cursor: pointer;
+  font-family: inherit;
+}
+#camera-table tr.selected td { background: #1e2a38; }
+.camera-preview { flex: 0 0 auto; width: 300px; }
+#cam-canvas {
+  width: 128px;
+  height: 128px;
+  image-rendering: pixelated;
+}
+.cam-readout, .cam-timing { font-size: 12px; color: #9aa5b1; margin-top: 6px; }
+.cam-timing b { color: #ebcb8b; font-weight: normal; }

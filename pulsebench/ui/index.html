@@ -33,6 +33,40 @@
       <tbody></tbody>
     </table>
   </div>
+  <div id="camera">
+    <div class="hint">声学相机预约取样：在总览或详情视图点击敲板标记即可填入敲板序号，指定机位与曝光窗口（半宽，采样）后预约；完成通知按预约号各自归位，领取到的影像与实际曝光起点在下方对照。</div>
+    <form id="camera-form" class="camera-form">
+      <label>机位
+        <select id="cam-instrument">
+          <option value="0">机位 1</option>
+          <option value="1">机位 2</option>
+          <option value="2">机位 3</option>
+          <option value="3">机位 4</option>
+        </select>
+      </label>
+      <label>第几次敲板 <input id="cam-knock" type="number" min="0" value="0" required></label>
+      <label>曝光半宽（采样） <input id="cam-half" type="number" min="1" value="200" required></label>
+      <label>预约人 <input id="cam-owner" type="text" maxlength="40" placeholder="选填"></label>
+      <button type="submit">预约取样</button>
+      <span id="cam-status" class="cam-status"></span>
+    </form>
+    <div class="camera-body">
+      <div class="camera-list-wrap">
+        <table id="camera-table">
+          <thead><tr>
+            <th>预约号</th><th>机位</th><th>敲板</th><th>半宽</th><th>预约人</th>
+            <th>状态</th><th>曝光签（前12位）</th><th></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="camera-preview">
+        <canvas id="cam-canvas" width="128" height="128"></canvas>
+        <div id="cam-readout" class="cam-readout">尚未选择预约</div>
+        <div id="cam-timing" class="cam-timing"></div>
+      </div>
+    </div>
+  </div>
 </main>
 <script src="app.js"></script>
 </body>

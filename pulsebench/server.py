@@ -6,14 +6,16 @@ import struct
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
+from .camera import CameraStore
 from .format import CHANNEL_COUNT, EVENT, PACKET, SAMPLE_RATE, index_to_ns
 
 UI_DIR = os.path.join(os.path.dirname(__file__), "ui")
 
 
 class BenchHandler(SimpleHTTPRequestHandler):
-    def __init__(self, *args, data_dir=None, **kwargs):
+    def __init__(self, *args, data_dir=None, store=None, **kwargs):
         self.data_dir = data_dir
+        self.store = store
         super().__init__(*args, directory=UI_DIR, **kwargs)
 
     def log_message(self, fmt, *args):
@@ -64,9 +66,55 @@ class BenchHandler(SimpleHTTPRequestHandler):
                 return self._json(packets)
             if parsed.path == "/api/wave":
                 return self._handle_wave(qs)
+            if parsed.path == "/api/camera/poll":
+                return self._handle_poll(qs)
+            if parsed.path == "/api/camera/claim":
+                return self._handle_claim(qs)
+            if parsed.path == "/api/camera/frame":
+                return self._handle_frame(qs)
             self._json({"error": "unknown endpoint"}, 404)
         except FileNotFoundError as exc:
             self._json({"error": str(exc)}, 404)
+
+    def do_POST(self):
+        parsed = urlparse(self.path)
+        if parsed.path != "/api/camera/reserve":
+            return self._json({"error": "unknown endpoint"}, 404)
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+            payload = json.loads(self.rfile.read(length) or b"{}")
+            info = self.store.reserve(
+                int(payload["camera"]),
+                int(payload["knock"]),
+                int(payload["half_width"]),
+                str(payload.get("owner", "")),
+            )
+            return self._json(info)
+        except (KeyError, TypeError, ValueError) as exc:
+            return self._json({"error": str(exc)}, 400)
+
+    def _handle_poll(self, qs):
+        info = self.store.poll(int(qs.get("id", ["0"])[0]))
+        if info is None:
+            return self._json({"error": "unknown reservation"}, 404)
+        return self._json(info)
+
+    def _handle_claim(self, qs):
+        record = self.store.claim(int(qs.get("id", ["0"])[0]))
+        if record is None:
+            return self._json({"error": "reservation not ready"}, 404)
+        return self._json(record.to_json())
+
+    def _handle_frame(self, qs):
+        record = self.store.claim(int(qs.get("id", ["0"])[0]))
+        if record is None:
+            return self._json({"error": "reservation not ready"}, 404)
+        body = record.frame()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/octet-stream")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
     def _handle_wave(self, qs):
         ch = int(qs.get("ch", [0])[0])
@@ -114,7 +162,10 @@ class BenchHandler(SimpleHTTPRequestHandler):
 
 
 def serve(data_dir, host, port):
-    handler = lambda *args, **kwargs: BenchHandler(*args, data_dir=data_dir, **kwargs)
+    store = CameraStore(data_dir)
+    handler = lambda *args, **kwargs: BenchHandler(
+        *args, data_dir=data_dir, store=store, **kwargs
+    )
     httpd = ThreadingHTTPServer((host, port), handler)
     print(f"bench UI on http://{host}:{port}/ (data: {data_dir})")
     httpd.serve_forever()
